@@ -1,11 +1,12 @@
 # ===== ETAGE 1 : BUILDER =====
-FROM nginx:alpine AS builder
+FROM nginx:1.29-alpine AS builder
 WORKDIR /build
 COPY frontend/ ./
 RUN ls -l && test -f index.html && test -f calcul-parts.js && echo "BUILD OK"
 
 # ===== ETAGE 2 : FINAL =====
-FROM nginx:alpine
+FROM nginx:1.29-alpine
+
 
 COPY default.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /build/index.html /usr/share/nginx/html/index.html
@@ -17,3 +18,4 @@ RUN sed -i 's|pid .*;|pid /tmp/nginx.pid;|' /etc/nginx/nginx.conf \
 
 USER nginx
 EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://localhost:8080/ || exit 1
